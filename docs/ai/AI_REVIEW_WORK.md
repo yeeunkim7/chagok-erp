@@ -334,3 +334,15 @@ CI_PLAN.md에 PR/수동 실행·읽기 권한·임시 PostgreSQL17·비관리자
 실제 클라우드 검증에서 업무28개+Flyway1개 테이블과 migration14개,스키마·시퀀스·행해시가 일치했다. Java요약 및 배분/감사응답도 동일(미수50000/미배분20000)했고 원본지문은 유지됐다. 손상dump복원롤백(public테이블0개) 및 거절경로9개를 확인했다. 첫스키마비교실패는 PostgreSQL CHECK표현변형 때문이며75개 CHECK의 typed EXPLAIN Output으로 정규화해 해결했다. 첫대상볼륨을보존하고새빈볼륨에서재검증했다. API포트는외부에공개하지않는다. 로그4개에서확인한비밀값일치0건,0700/0600·정적검사·Git제외확인,독립검토차단결함없음.
 
 구체 명령·범위·제약은 `docs/DOCKER_LOCAL.md`의 백업·복원 절차를 따른다. 검증결과는 저장소밖 `/workspace/.local/run/backup-validation-20261118/result.json`. 검증컨테이너는중지하고볼륨·백업은보존했다. Java전체회귀/실제PC복구/운영백업/암호화/PITR/외부보관/유료호출/커밋/푸시/배포는수행하지않았다. 기존 에이전트는 보존하고 이번 구현·독립검토 역할만 사용했다.
+
+## 이전 경로 안내 통합
+
+기존 `docs/AI_REVIEW_WORK.md`에는 작업 내용 없이 이동 안내만 있었습니다. AGENTS.md 경로 호환을 위해 유지하던 안내를 이 문서로 통합했습니다.
+
+## CI·저장소 표면 정리 — 2026-11-23
+
+사용자 지시로 main push 트리거와 Node 24 mobile 검증 job을 추가했다. backend job 보안 설정은 유지했다. README에 remote origin 이름 기준 배지, 기존 후보/부분 확정 화면과 업무 흐름을 추가하고 통제 링크를 목록으로 풀었다. Java description 외 업무 코드·SQL·마이그레이션·기존 테스트는 변경하지 않았다. 기존 검증 날짜와 원격 CI 미검증 문장은 새 PR의 실행 확인 전까지 유지한다.
+
+루트 index.html은 Dockerfile·Compose·nginx·추적된 Pages 관련 설정에서 참조가 없고 자체 상대 자산 참조도 없어 legacy/python/index.html로 그대로 이동했다. GitHub Pages의 원격 설정 조회는 API Forbidden으로 확인하지 못했다. learn 패키지의 TransactionKey/TransactionKeyHashSet/TransactionDuplicateChecker는 패키지 밖 운영 코드 참조를 찾지 못했고 학습 테스트만 참조한다. 이동·삭제하지 않았다.
+
+SHA-256 비교 결과 resume-ai-review-desktop.png, resume-ai-review-fixture-result.png, resume-ai-review-mobile.png, resume-browser-verification.json은 같은 디렉터리의 resume- 없는 파일과 동일하다. 추적 문서에서 해당 접두사 파일명 참조는 없었다. nov01- 파일에는 동일 해시 후보가 없었다. 삭제하지 않았다. actionlint·diff 검사, README/docs/ai 상대 파일 링크·이미지 존재 확인과 별도 검토를 수행했다. GitHub 렌더링과 PR 원격 실행 결과는 미확인이다.

@@ -1,6 +1,22 @@
+[![CI](https://github.com/yeeunkim7/smallbiz-accounting-backend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yeeunkim7/smallbiz-accounting-backend/actions/workflows/ci.yml)
+
 # 차곡 — 매출채권·입금 대사 시스템 (Java/Spring 백엔드 · AI 에이전트 개발)
 
 청구·입금을 다대다로 배분하고, 부분입금과 미수금을 관리하는 ERP 매출채권 보조원장입니다.
+
+<p>
+  <img src="docs/screenshots/mobile-matching-candidates.png" width="300" alt="입금과 청구 연결 후보 조회" />
+  <img src="docs/screenshots/mobile-matching-partial-confirm.png" width="300" alt="부분 입금 배분 확정 결과" />
+</p>
+
+```mermaid
+flowchart LR
+    A[청구·입금 등록] --> B[후보 조회]
+    B --> C[사용자 확정]
+    C --> D[미수금 조회]
+```
+
+시연 영상 <!-- TODO: 시연 영상 링크 -->
 
 ## 개발 배경
 
@@ -18,7 +34,15 @@
 | 구현 에이전트 | 승인 범위의 구현·회귀 테스트·문서 작성 |
 | 독립 검토 에이전트 | 구현과 별도로 오류·경계·검증 근거 점검 |
 
-통제: [범위 제한·승인 게이트](AGENTS.md#목표와-판단-주체)(이탈 예방) · [구현/검토 분리](AGENTS.md#기능-개발-절차) · [결정 출처 기록](docs/ai/DECISION_LOG.md) · [테스트 DB 격리 가드](backend-java/src/test/java/com/smallbiz/reconciliation/vendor/TestDatabaseIsolation.java) · [검토당 모델 요청 5회](AGENTS.md#ai-api-사용-규칙)·[동시 하위 에이전트 최대 2개](AGENTS.md#총괄과-하위-에이전트)(비용 통제), 자동 테스트 유료 호출 금지.
+통제 규칙:
+
+- [범위 제한·승인 게이트](AGENTS.md#목표와-판단-주체): 이탈 예방
+- [구현/검토 분리](AGENTS.md#기능-개발-절차)
+- [결정 출처 기록](docs/ai/DECISION_LOG.md)
+- [테스트 DB 격리 가드](backend-java/src/test/java/com/smallbiz/reconciliation/vendor/TestDatabaseIsolation.java)
+- [검토당 모델 요청 5회](AGENTS.md#ai-api-사용-규칙)·[동시 하위 에이전트 최대 2개](AGENTS.md#총괄과-하위-에이전트): 비용 통제
+- 자동 테스트 유료 호출 금지
+
 검토 기록의 결함 → 영향 → 수정 → 회귀 근거:
 - [월 잠금 전 시각·plan 확정](docs/receivables-usage-review.md) → 오래된 월/등급으로 승인 → 잠금 후 재조회·월 변경 롤백 → [UsageIntegrationTest](backend-java/src/test/java/com/smallbiz/reconciliation/receivables/matching/UsageIntegrationTest.java).
 - [입력 공백 변경으로 새 요청 키 생성](docs/receivables-mobile-core-review.md) → 응답 유실 뒤 중복 입금 가능 → 정규화 입력 기준 키 유지 → [critical.test.ts](mobile/tests/critical.test.ts).

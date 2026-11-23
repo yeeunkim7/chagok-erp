@@ -1,6 +1,8 @@
 name: Java CI
 
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -119,3 +121,36 @@ jobs:
             backend-java/build/ci-summary.md
           if-no-files-found: warn
           retention-days: 7
+
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      CI: 'true'
+      AI_API_KEY: ''
+      APP_AI_ENABLED: 'false'
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run client tests
+        run: npm test
+
+      - name: Check TypeScript
+        run: npm run typecheck

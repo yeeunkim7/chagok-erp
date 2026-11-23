@@ -7,7 +7,7 @@ plugins {
 
 group = 'com.smallbiz'
 version = '0.0.1-SNAPSHOT'
-description = 'Cash inflow/outflow reconciliation MVP'
+description = '매출채권·입금 대사 관리 시스템'
 
 java {
 	toolchain {
