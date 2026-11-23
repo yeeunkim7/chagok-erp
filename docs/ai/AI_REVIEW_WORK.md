@@ -348,3 +348,5 @@ CI_PLAN.md에 PR/수동 실행·읽기 권한·임시 PostgreSQL17·비관리자
 SHA-256 비교 결과 resume-ai-review-desktop.png, resume-ai-review-fixture-result.png, resume-ai-review-mobile.png, resume-browser-verification.json은 같은 디렉터리의 resume- 없는 파일과 동일하다. 추적 문서에서 해당 접두사 파일명 참조는 없었다. nov01- 파일에는 동일 해시 후보가 없었다. 삭제하지 않았다. actionlint·diff 검사, README/docs/ai 상대 파일 링크·이미지 존재 확인과 별도 검토를 수행했다. GitHub 렌더링과 PR 원격 실행 결과는 미확인이다.
 
 추가 실행 결과: Node 24.19.0 / npm 11.9.0에서 최초 npm ci는 샌드박스 EPERM으로 실패했다. 네트워크 접근 허용 후 `npm ci --cache /workspace/.local/npm-ci-surface-cache` 성공(484 packages), `npm test` 14+12=26개 통과(실패·취소·스킵0), `npm run typecheck` 종료0. Java전체/Flyway는 재실행하지 않아 README 종합검증 날짜는 유지했다. actionlint 재검사도 통과했다. 새 브랜치 푸시는 성공했지만 `gh pr create`는 GitHub GraphQL Forbidden으로 거절되어 PR 생성 및 해당 PR의 원격 CI 증거 확보는 미완료다.
+
+2026-11-23 후속 사용자 승인으로 위 동일 해시 중복 파일 4개를 삭제했다. 삭제 직전 원본과 SHA-256 일치를 재확인했으며, 파일명 참조는 이 작업 기록의 후보 목록뿐이었다. 접두사 없는 원본은 유지했다. 이번 삭제는 커밋·푸시하지 않았다.
