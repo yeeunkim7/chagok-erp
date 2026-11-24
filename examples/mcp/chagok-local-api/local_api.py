@@ -66,4 +66,3 @@ def lookup(args, **kwargs):
     status = "NO_DATA" if result["invoiceCount"] == result["paymentCount"] == 0 else "DATA"
     safe = {k: result[k] for k in ("tenantId", "asOf", "allocationState", *counts, *money)}
     return reply(status, source="LOCAL_JAVA_API", scope="CURRENT_LEDGER", evidence=path, summary=safe)
-
