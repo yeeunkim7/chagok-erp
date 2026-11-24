@@ -23,3 +23,4 @@
 | 검토당 모델 요청 5회·동시 하위 에이전트 최대 2개 | 사용자 지시 | 비용 통제 목적의 [사용자 확인](#사용자-확인-사항), [AGENTS](../../AGENTS.md) |
 | 입금 등록 응답 유실 복구 대안 A 구현 | AI 제안·사용자 채택 | [ADR 0002](../adr/0002-receivables-decisions.md) |
 | 세부 배분 테이블·키별 과거 개별 승인 내역 | 확인 필요 | 이번 확인은 각 스키마 세부 결정까지 열거하지 않음. [ADR 0002](../adr/0002-receivables-decisions.md) |
+| 로컬 MCP 조회 서버 예제 추가 | 사용자 지시 | [예제](../../examples/mcp/chagok-local-api), [조회 권한 설계 초안](../adr/0004-mcp-readonly-access.md) |

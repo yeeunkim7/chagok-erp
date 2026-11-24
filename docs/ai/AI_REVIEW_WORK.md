@@ -350,3 +350,11 @@ SHA-256 비교 결과 resume-ai-review-desktop.png, resume-ai-review-fixture-res
 추가 실행 결과: Node 24.19.0 / npm 11.9.0에서 최초 npm ci는 샌드박스 EPERM으로 실패했다. 네트워크 접근 허용 후 `npm ci --cache /workspace/.local/npm-ci-surface-cache` 성공(484 packages), `npm test` 14+12=26개 통과(실패·취소·스킵0), `npm run typecheck` 종료0. Java전체/Flyway는 재실행하지 않아 README 종합검증 날짜는 유지했다. actionlint 재검사도 통과했다. 새 브랜치 푸시는 성공했지만 `gh pr create`는 GitHub GraphQL Forbidden으로 거절되어 PR 생성 및 해당 PR의 원격 CI 증거 확보는 미완료다.
 
 2026-11-23 후속 사용자 승인으로 위 동일 해시 중복 파일 4개를 삭제했다. 삭제 직전 원본과 SHA-256 일치를 재확인했으며, 파일명 참조는 이 작업 기록의 후보 목록뿐이었다. 접두사 없는 원본은 유지했다. 이번 삭제는 커밋·푸시하지 않았다.
+
+## 로컬 MCP 조회 예제 — 2026-11-24
+
+사용자 승인으로 examples/mcp/chagok-local-api에 공식 MCP Python SDK 2.3.0 기반 stdio 서버와 한국어 설치 안내를 추가했다. 기존 Hermes의 독립 설치 경로를 보존하려고 HTTP 어댑터를 복사했으며 기존 Hermes 파일은 변경하지 않았다. 요약 도구 하나만 제공하고 주소·GET·tenant·자격 파일·반환 허용 목록·크기/시간 제한을 유지한다. 루트 README와 결정 기록에 예제를 연결했다.
+
+실행: 전용 venv의 `python -m unittest discover -s examples/mcp/chagok-local-api -p 'test_*.py' -v`에서 HTTP 모의 12개와 SDK stdio 1개, 총13개 통과. 샌드박스 실행에서는 stdio 초기화 시간 초과가 발생했고 실행 권한을 허용한 동일 테스트는 통과했다. 독립 검토도 같은 13개 통과를 확인했다. 실제 Java 연결·모델 호출·유료 API 호출·사용자 PC 등록은 실행하지 않았다. Java·SQL·마이그레이션·기존 테스트는 변경하지 않았다.
+
+ADR 0004는 미승인 설계 초안이다. 기존 세션 토큰이 서버에서 쓰기도 가능한 한계를 명시하고 별도 조회 토큰을 권장했다. 독립 검토에서 기존 ledger GET 누락을 발견해 새 목록 API/N+1 제안 대신 기존 REPEATABLE_READ 조회 재사용으로 고쳤다. 추가 도구·권한 코드·DB 변경은 구현하지 않았고 AiAccessPolicy 차단은 유지한다. 후속 단계는 사용자 결정 후 진행한다.

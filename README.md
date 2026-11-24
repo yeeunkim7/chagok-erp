@@ -88,6 +88,6 @@ GitHub Actions는 **워크플로 구성 완료, 원격 실행 미검증**입니�
 
 <details><summary>부록</summary>
 
-[Hermes 조회 도구 실습](examples/hermes/chagok-local-api) · [Python 레거시](legacy/python/README.md) · [기존 계획](docs/RECEIVABLES_FREE_MVP_PLAN.md)
+[Hermes 조회 도구 실습](examples/hermes/chagok-local-api) · [로컬 MCP 서버 예제](examples/mcp/chagok-local-api) · [Python 레거시](legacy/python/README.md) · [기존 계획](docs/RECEIVABLES_FREE_MVP_PLAN.md)
 
 </details>
