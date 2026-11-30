@@ -49,7 +49,6 @@ docker compose --profile test -p chagok-portfolio-check -f compose.yaml -f "$OVE
 
 - 2026-11-16 후속 사용자 확인으로 핵심 코드 경로 읽기·PC에서 Hermes를 통한 테스트 실행 확인·청구 등록→입금 연결 수동 검증, 회계·정산 실무에서 나온 요구를 확인했다. 구체 실행일·전체 코드 검토 범위를 확대 해석하지 않는다.
 - 잠금·멱등 트랜잭션·JdbcTemplate은 AI 제안·사용자 채택으로 확인했다. 세부 테이블·키별 개별 승인 내역은 남은 확인 대상이다. [결정 기록](ai/DECISION_LOG.md).
-- AI 제안 거절·수정 지시 사례는 현재까지 없다고 사용자가 확인했다.
 - 원격 CI, 운영 배포·성능·운영 백업/복구, iOS/Android 실기기: 후속 검증이다.
 
 ## 파일 이동 목록
@@ -94,4 +93,4 @@ docker compose --profile test -p chagok-portfolio-check -f compose.yaml -f "$OVE
 
 ## 독립 검토
 
-별도 검토 에이전트가 링크·원본 해시·Python 경로·README/면접 설명과 Java/DDL을 대조했고 차단 결함을 발견하지 못했다. 검토자는 테스트를 중복 실행하지 않았다. 총괄의 이동 후 재실행도 Java 220개, 클라이언트 26개, 실패·오류·스킵 0과 typecheck exit 0으로 끝났다. 문서 파일 링크·제목 앵커 검사와 `git diff --check`를 통과했다. 사용자 직접 코드 검토 완료나 운영 준비 완료를 뜻하지 않는다.
+별도 검토 에이전트가 링크·원본 해시·Python 경로·README 설명과 Java/DDL을 대조했고 차단 결함을 발견하지 못했다. 검토자는 테스트를 중복 실행하지 않았다. 총괄의 이동 후 재실행도 Java 220개, 클라이언트 26개, 실패·오류·스킵 0과 typecheck exit 0으로 끝났다. 문서 파일 링크·제목 앵커 검사와 `git diff --check`를 통과했다. 사용자 직접 코드 검토 완료나 운영 준비 완료를 뜻하지 않는다.

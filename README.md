@@ -1,4 +1,4 @@
-[![CI](https://github.com/yeeunkim7/smallbiz-accounting-backend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yeeunkim7/smallbiz-accounting-backend/actions/workflows/ci.yml)
+[![CI](https://github.com/yeeunkim7/chagok-erp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yeeunkim7/chagok-erp/actions/workflows/ci.yml)
 
 # 차곡 — 매출채권·입금 대사 시스템 (Java/Spring 백엔드 · AI 에이전트 개발)
 
@@ -15,8 +15,6 @@ flowchart LR
     B --> C[사용자 확정]
     C --> D[미수금 조회]
 ```
-
-시연 영상 <!-- TODO: 시연 영상 링크 -->
 
 ## 개발 배경
 
@@ -80,7 +78,7 @@ Expo 58 / React Native 0.88.1 / TypeScript 6.0.3: API 검증용 클라이언트.
 ## 검증 결과 · 2026-11-16
 
 Java **220개**, 클라이언트 **26개** 통과(각 실패·오류·스킵 0), 타입 검사 통과. 테스트 DB Flyway **14개** 적용, Docker 백엔드·웹 기동 확인. 세부 실행 결과와 명령은 [검증 기록](docs/REPOSITORY_VALIDATION.md)에 있습니다.
-GitHub Actions는 **워크플로 구성 완료, 원격 실행 미검증**입니다.
+같은 검사를 GitHub Actions에서 main 푸시와 PR마다 실행합니다.
 
 ## 현재 범위와 후속 계획
 

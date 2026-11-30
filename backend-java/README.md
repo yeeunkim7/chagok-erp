@@ -27,7 +27,7 @@
 새 PowerShell에서 `backend-java`로 이동합니다. 아래 예시는 개발 DB `reconciliation_dev`와 포트 **8082**를 사용합니다. 8080이 비어 있으면 `--args`를 빼도 됩니다.
 
 ```powershell
-Set-Location "C:\Users\김예은\Desktop\Install\smallbiz-accounting-backend\backend-java"
+Set-Location "<저장소 경로>\backend-java"
 
 $env:JAVA_HOME = "본인_JDK21_설치경로"
 $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
@@ -96,7 +96,7 @@ bash gradlew test --tests com.smallbiz.reconciliation.vendor.TestDatabaseIsolati
 ```
 
 ```powershell
-Set-Location "C:\Users\김예은\Desktop\Install\smallbiz-accounting-backend\backend-java"
+Set-Location "<저장소 경로>\backend-java"
 
 $env:JAVA_HOME = "본인_JDK21_설치경로"
 $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
@@ -212,4 +212,4 @@ curl.exe -s -X PUT http://localhost:8082/api/v1/reconciliations/daily/2026-09-03
 
 ## 별도 Docker 로컬 환경
 
-기존 WSL DB와 분리한 백엔드·개발/테스트 DB와 웹 실행은 [Docker 안내](../docs/DOCKER_LOCAL.md)를 따른다. 웹은 `http://localhost:18080`을 사용한다. GitHub Actions는 워크플로 구성 완료, 원격 실행 미검증이며 CD·운영 배포는 후속 단계다.
+기존 WSL DB와 분리한 백엔드·개발/테스트 DB와 웹 실행은 [Docker 안내](../docs/DOCKER_LOCAL.md)를 따른다. 웹은 `http://localhost:18080`을 사용한다. GitHub Actions 실행 상태는 [루트 README](../README.md#검증-결과--2026-11-16)를 참고한다. CD·운영 배포는 후속 단계다.
