@@ -77,10 +77,9 @@ Expo 58 / React Native 0.88.1 / TypeScript 6.0.3: API 검증용 클라이언트.
 
 [Docker 실행](docs/DOCKER_LOCAL.md): 최초 비밀 파일 준비 후 `docker compose up -d --build --wait web`. 웹 주소는 `http://localhost:18080`입니다.
 
-## 검증 결과 · 2026-11-16
+## 검증 결과 · 2026-11-30
 
-Java **220개**, 클라이언트 **26개** 통과(각 실패·오류·스킵 0), 타입 검사 통과. 테스트 DB Flyway **14개** 적용, Docker 백엔드·웹 기동 확인. 세부 실행 결과와 명령은 [검증 기록](docs/REPOSITORY_VALIDATION.md)에 있습니다.
-GitHub Actions는 **워크플로 구성 완료, 원격 실행 미검증**입니다.
+격리된 PostgreSQL 17에서 Java 테스트 **227개**가 통과했습니다(실패·오류·스킵 0). Flyway 마이그레이션 **14개**의 적용 이력을 확인했습니다.
 
 ## 현재 범위와 후속 계획
 

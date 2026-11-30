@@ -31,3 +31,4 @@
 | 가져오기 잠금과 동일 사업장의 수동 입금 경합을 구현 전에 검증 | 독립 검토(Claude) 의견·사용자 채택 | Claude가 문제를 제기했다. Codex가 PostgreSQL 17에서 실제 가져오기와 수동 입금으로 재현했다. |
 | 잠금 시간 초과 응답에 `Retry-After: 1` 추가 | 독립 검토(Claude) 의견·사용자 채택 | [503 응답](../../backend-java/src/main/java/com/smallbiz/reconciliation/receivables/ReceivablesStorageErrors.java) |
 | CSV 가져오기의 사업장 행 잠금만 `FOR NO KEY UPDATE`로 변경 | AI 제안·사용자 채택 | [가져오기 구현](../../backend-java/src/main/java/com/smallbiz/reconciliation/receivables/bankimport/BankImportService.java), [동시성 회귀 테스트](../../backend-java/src/test/java/com/smallbiz/reconciliation/receivables/bankimport/BankImportIntegrationTest.java) |
+| SQL 오류(`42xxx`, `sql_error`)를 ERROR로 기록 | 독립 검토(Claude) 의견·사용자 채택 | [공통 로그](../../backend-java/src/main/java/com/smallbiz/reconciliation/receivables/ReceivablesStorageErrors.java) |

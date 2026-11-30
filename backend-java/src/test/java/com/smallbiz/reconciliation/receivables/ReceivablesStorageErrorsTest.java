@@ -1,8 +1,8 @@
 package com.smallbiz.reconciliation.receivables;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -11,6 +11,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,30 +43,33 @@ class ReceivablesStorageErrorsTest {
         var tenant = UUID.randomUUID();
         var payment = UUID.randomUUID();
         String sql = "SELECT sensitive_column FROM synthetic_bank";
-        var exception = new BadSqlGrammarException("Synthetic customer 19374523", sql,
-                new SQLException("Synthetic customer 19374523", "42601"));
-        exception.setStackTrace(new StackTraceElement[] {
-                new StackTraceElement("org.springframework.jdbc.JdbcTemplate", "query", null, 1),
-                new StackTraceElement("com.smallbiz.reconciliation.receivables.ReceivablesService", "payment", null, 180),
-                new StackTraceElement("com.smallbiz.reconciliation.receivables.ReceivablesController", "payment", null, 72)
-        });
-        when(service.getPayment(tenant, payment)).thenAnswer(call -> { throw exception; });
+        var mvc = MockMvcBuilders.standaloneSetup(new ReceivablesController(service, mock(InvoiceCancellationService.class))).build();
+        for (String state : List.of("42601", "42P01")) {
+            var exception = new BadSqlGrammarException("Synthetic customer 19374523", sql,
+                    new SQLException("Synthetic customer 19374523", state));
+            exception.setStackTrace(new StackTraceElement[] {
+                    new StackTraceElement("org.springframework.jdbc.JdbcTemplate", "query", null, 1),
+                    new StackTraceElement("com.smallbiz.reconciliation.receivables.ReceivablesService", "payment", null, 180),
+                    new StackTraceElement("com.smallbiz.reconciliation.receivables.ReceivablesController", "payment", null, 72)
+            });
+            doAnswer(call -> { throw exception; }).when(service).getPayment(tenant, payment);
 
-        MockMvcBuilders.standaloneSetup(new ReceivablesController(service, mock(InvoiceCancellationService.class))).build()
-                .perform(get("/api/v1/tenants/{tenant}/payments/{id}", tenant, payment)
-                        .queryParam("name", "Synthetic customer").header("Authorization", "Bearer synthetic-token"))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(header().doesNotExist("Retry-After"))
-                .andExpect(jsonPath("$.code").value("RECEIVABLE_STORAGE_UNAVAILABLE"))
-                .andExpect(jsonPath("$.message").value("Receivables storage is unavailable."));
+            mvc.perform(get("/api/v1/tenants/{tenant}/payments/{id}", tenant, payment)
+                            .queryParam("name", "Synthetic customer").header("Authorization", "Bearer synthetic-token"))
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(header().doesNotExist("Retry-After"))
+                    .andExpect(jsonPath("$.code").value("RECEIVABLE_STORAGE_UNAVAILABLE"))
+                    .andExpect(jsonPath("$.message").value("Receivables storage is unavailable."));
 
-        var event = onlyEvent(Level.WARN);
-        assertThat(event.getFormattedMessage())
-                .contains("category=sql_error", "exception=BadSqlGrammarException", "sqlState=42601", "method=GET",
-                        "route=/api/v1/tenants/{tenantId}/payments/{id}",
-                        "location=com.smallbiz.reconciliation.receivables.ReceivablesService.payment:180")
-                .doesNotContain("Synthetic customer", "19374523", sql, tenant.toString(), payment.toString(),
-                        "synthetic-token", "JdbcTemplate.query", "ReceivablesController.payment");
+            var event = onlyEvent(Level.ERROR);
+            assertThat(event.getFormattedMessage())
+                    .contains("category=sql_error", "exception=BadSqlGrammarException", "sqlState=" + state, "method=GET",
+                            "route=/api/v1/tenants/{tenantId}/payments/{id}",
+                            "location=com.smallbiz.reconciliation.receivables.ReceivablesService.payment:180")
+                    .doesNotContain("Synthetic customer", "19374523", sql, tenant.toString(), payment.toString(),
+                            "synthetic-token", "JdbcTemplate.query", "ReceivablesController.payment");
+            output.list.clear();
+        }
     }
 
     @ParameterizedTest

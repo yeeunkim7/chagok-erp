@@ -80,7 +80,8 @@ public final class ReceivablesStorageErrors {
             }
         }
         // Log safe fields only. Passing the exception itself would also print its SQL and parameters.
-        var event = "ledger_integrity".equals(category) ? LOG.atError() : LOG.atWarn();
+        boolean errorLevel = "ledger_integrity".equals(category) || "sql_error".equals(category);
+        var event = errorLevel ? LOG.atError() : LOG.atWarn();
         event.log("receivables_failure category={} exception={} sqlState={} method={} route={} location={}",
                 category, error.getClass().getSimpleName(), state, method, route, location);
     }
