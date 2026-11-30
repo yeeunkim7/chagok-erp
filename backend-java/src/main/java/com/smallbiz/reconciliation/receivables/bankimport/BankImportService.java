@@ -1,5 +1,6 @@
 package com.smallbiz.reconciliation.receivables.bankimport;
 
+import com.smallbiz.reconciliation.receivables.ReceivablesLockTimeout;
 import com.smallbiz.reconciliation.account.AuthService;
 import com.smallbiz.reconciliation.account.TenantAccess;
 import com.smallbiz.reconciliation.receivables.ReceivablesService.Page;
@@ -30,6 +31,7 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class BankImportService {
     private final JdbcTemplate jdbc;
+    private final ReceivablesLockTimeout lockTimeout;
     private final TenantAccess tenants;
     private final AuthService auth;
     private final BankImportParser parser;
@@ -40,10 +42,12 @@ public class BankImportService {
     private final int maxRows;
 
     public BankImportService(JdbcTemplate jdbc,TenantAccess tenants,AuthService auth,BankImportParser parser,
-            ObjectMapper mapper,Clock clock,PlatformTransactionManager manager,
+            ObjectMapper mapper,Clock clock,PlatformTransactionManager manager, ReceivablesLockTimeout lockTimeout,
             @Value("${app.receivables.bank-import.max-bytes:1048576}") int maxBytes,
             @Value("${app.receivables.bank-import.max-rows:1000}") int maxRows) {
-        this.jdbc=jdbc; this.tenants=tenants; this.auth=auth; this.parser=parser; this.mapper=mapper; this.clock=clock;
+        this.jdbc=jdbc;
+        this.lockTimeout = lockTimeout;
+        this.tenants=tenants; this.auth=auth; this.parser=parser; this.mapper=mapper; this.clock=clock;
         transactions=new TransactionTemplate(manager);
         if (maxBytes<1 || maxBytes>5*1024*1024 || maxRows<1 || maxRows>10000)
             throw new IllegalArgumentException("Invalid bank import limits");
@@ -60,10 +64,12 @@ public class BankImportService {
         String requestHash=sha((accountKey+"\n"+fileHash).getBytes(StandardCharsets.UTF_8));
         List<BankImportParser.Source> rows=parser.parse(bytes,maxRows);
         return transactions.execute(status -> {
+            lockTimeout.apply();
             tenants.require(tenant);
             // Bounded synchronous imports serialize per tenant. This also orders overlapping stable IDs,
             // regardless of input order, without deadlocks or exception-driven partial retries.
-            jdbc.queryForObject("SELECT id FROM app_tenant WHERE id=? FOR UPDATE",UUID.class,tenant);
+            // FOR NO KEY UPDATE allows the FOR KEY SHARE locks needed by foreign-key checks.
+            jdbc.queryForObject("SELECT id FROM app_tenant WHERE id=? FOR NO KEY UPDATE",UUID.class,tenant);
             tenants.require(tenant);
             var previous=jdbc.query("SELECT request_hash,import_id FROM receivable_bank_import_request WHERE tenant_id=? AND request_key=?",
                     (rs,n) -> new StoredRequest(rs.getString(1),rs.getObject(2,UUID.class)),tenant,key);

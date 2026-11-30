@@ -1,6 +1,8 @@
 package com.smallbiz.reconciliation.receivables.matching;
 
+import com.smallbiz.reconciliation.receivables.ReceivablesStorageErrors;
 import com.smallbiz.reconciliation.receivables.ReceivablesException;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.dao.DataAccessException;
@@ -22,7 +24,8 @@ public class UsageController {
         return ResponseEntity.status(ex.status()).body(Map.of("code", ex.code(), "message", ex.getMessage()));
     }
     @ExceptionHandler(DataAccessException.class)
-    public ResponseEntity<Map<String,String>> storage() {
-        return ResponseEntity.status(503).body(Map.of("code", "MATCHING_STORAGE_UNAVAILABLE", "message", "Matching storage is unavailable."));
+    public ResponseEntity<Map<String,String>> storage(DataAccessException error, HttpServletRequest request) {
+        return ReceivablesStorageErrors.databaseFailure(error, request,
+                "MATCHING_STORAGE_UNAVAILABLE", "Matching storage is unavailable.");
     }
 }

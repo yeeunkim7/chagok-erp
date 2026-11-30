@@ -358,3 +358,11 @@ SHA-256 비교 결과 resume-ai-review-desktop.png, resume-ai-review-fixture-res
 실행: 전용 venv의 `python -m unittest discover -s examples/mcp/chagok-local-api -p 'test_*.py' -v`에서 HTTP 모의 12개와 SDK stdio 1개, 총13개 통과. 샌드박스 실행에서는 stdio 초기화 시간 초과가 발생했고 실행 권한을 허용한 동일 테스트는 통과했다. 독립 검토도 같은 13개 통과를 확인했다. 실제 Java 연결·모델 호출·유료 API 호출·사용자 PC 등록은 실행하지 않았다. Java·SQL·마이그레이션·기존 테스트는 변경하지 않았다.
 
 ADR 0004는 미승인 설계 초안이다. 기존 세션 토큰이 서버에서 쓰기도 가능한 한계를 명시하고 별도 조회 토큰을 권장했다. 독립 검토에서 기존 ledger GET 누락을 발견해 새 목록 API/N+1 제안 대신 기존 REPEATABLE_READ 조회 재사용으로 고쳤다. 추가 도구·권한 코드·DB 변경은 구현하지 않았고 AiAccessPolicy 차단은 유지한다. 후속 단계는 사용자 결정 후 진행한다.
+
+## 매출채권 잠금 대기와 오류 기록 — 2026-11-30
+
+독립 검토(Claude)에서 CSV 가져오기의 사업장 행 잠금이 수동 입금의 외래 키 검사와 충돌할 수 있다고 제기했다. Codex가 기존 요청 두 개로 PostgreSQL 17에서 대기를 재현한 뒤 구현을 멈췄다. 사용자 승인 후 `FOR NO KEY UPDATE`로 바꾸고, 같은 사업장의 수동 입금은 먼저 완료되며 두 번째 CSV 가져오기는 첫 번째를 기다리는 회귀 테스트를 추가했다. 기존 두 가져오기 동시성 테스트의 기대값은 유지했다.
+
+쓰기 트랜잭션에 바인딩된 잠금 제한을 적용했다. 여섯 컨트롤러의 안전한 오류 기록과 원장 정합성 ERROR, 시간 초과 503 및 `Retry-After: 1`을 추가했다. [결정 출처](DECISION_LOG.md)와 [설계](../adr/0002-receivables-decisions.md#5-잠금-대기-제한과-저장소-오류-기록)에 근거를 남겼다.
+
+격리 Docker PostgreSQL 17에서 가져오기 테스트 17개를 먼저 실행했다. 전체 첫 실행에서 새 로그 테스트의 Mockito 예외 주입이 합성 스택을 덮어쓰는 문제를 확인했다. 테스트 주입을 수정한 뒤 `bash ./gradlew --no-daemon --console=plain clean build`로 기존 220개와 새 7개, 총 227개를 실행해 모두 통과했다. 실패·오류·스킵은 0이며 Flyway 14개도 검증했다. 별도 Codex 에이전트가 읽기 검토에서 수정이 필요한 운영 코드 결함을 발견하지 못했다.

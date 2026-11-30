@@ -1,5 +1,6 @@
 package com.smallbiz.reconciliation.receivables;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.dao.DataAccessException;
@@ -76,8 +77,8 @@ public class ReceivablesController {
         return ResponseEntity.status(ex.status()).body(Map.of("code", ex.code(), "message", ex.getMessage()));
     }
     @ExceptionHandler(DataAccessException.class)
-    public ResponseEntity<Map<String, String>> storageUnavailable() {
-        // SQL exception messages can contain financial input; do not log or return them.
-        return ResponseEntity.status(503).body(Map.of("code", "RECEIVABLE_STORAGE_UNAVAILABLE", "message", "Receivables storage is unavailable."));
+    public ResponseEntity<Map<String, String>> storageUnavailable(DataAccessException error, HttpServletRequest request) {
+        return ReceivablesStorageErrors.databaseFailure(error, request,
+                "RECEIVABLE_STORAGE_UNAVAILABLE", "Receivables storage is unavailable.");
     }
 }

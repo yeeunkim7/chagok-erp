@@ -27,6 +27,7 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class InvoiceCancellationService {
     private final JdbcTemplate jdbc;
+    private final ReceivablesLockTimeout lockTimeout;
     private final TenantAccess tenants;
     private final AuthService auth;
     private final Clock clock;
@@ -34,14 +35,17 @@ public class InvoiceCancellationService {
     private final TransactionTemplate write;
 
     public InvoiceCancellationService(JdbcTemplate jdbc, TenantAccess tenants, AuthService auth, Clock clock,
-            ObjectMapper mapper, PlatformTransactionManager transactionManager) {
-        this.jdbc = jdbc; this.tenants = tenants; this.auth = auth; this.clock = clock; this.mapper = mapper;
+            ObjectMapper mapper, PlatformTransactionManager transactionManager, ReceivablesLockTimeout lockTimeout) {
+        this.jdbc = jdbc;
+        this.lockTimeout = lockTimeout;
+        this.tenants = tenants; this.auth = auth; this.clock = clock; this.mapper = mapper;
         write = new TransactionTemplate(transactionManager);
         write.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
     }
 
     public CancellationResponse cancel(UUID tenant, UUID invoice, String requestKey, Map<String, Object> body) {
         return write.execute(status -> {
+            lockTimeout.apply();
             tenants.require(tenant);
             key(requestKey);
             fields(body, Set.of("reason"));

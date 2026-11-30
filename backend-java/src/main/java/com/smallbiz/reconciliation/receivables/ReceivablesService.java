@@ -29,6 +29,7 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class ReceivablesService {
     private final JdbcTemplate jdbc;
+    private final ReceivablesLockTimeout lockTimeout;
     private final TenantAccess tenants;
     private final AuthService auth;
     private final Clock clock;
@@ -36,8 +37,10 @@ public class ReceivablesService {
     private final TransactionTemplate transactions;
 
     public ReceivablesService(JdbcTemplate jdbc, TenantAccess tenants, AuthService auth, Clock clock,
-            ObjectMapper mapper, PlatformTransactionManager transactionManager) {
-        this.jdbc = jdbc; this.tenants = tenants; this.auth = auth; this.clock = clock; this.mapper = mapper;
+            ObjectMapper mapper, PlatformTransactionManager transactionManager, ReceivablesLockTimeout lockTimeout) {
+        this.jdbc = jdbc;
+        this.lockTimeout = lockTimeout;
+        this.tenants = tenants; this.auth = auth; this.clock = clock; this.mapper = mapper;
         transactions = new TransactionTemplate(transactionManager);
     }
 
@@ -142,6 +145,7 @@ public class ReceivablesService {
             Function<I, R> save) {
         try {
             return transactions.execute(status -> {
+                lockTimeout.apply();
                 tenants.require(tenant);
                 RegistrationInput.key(key);
                 return save.apply(parse.get());

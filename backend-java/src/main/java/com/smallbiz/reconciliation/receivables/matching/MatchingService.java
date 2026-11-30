@@ -1,5 +1,6 @@
 package com.smallbiz.reconciliation.receivables.matching;
 
+import com.smallbiz.reconciliation.receivables.ReceivablesLockTimeout;
 import static com.smallbiz.reconciliation.receivables.ReceivablesValidation.*;
 import com.smallbiz.reconciliation.account.AuthService;
 import com.smallbiz.reconciliation.account.TenantAccess;
@@ -35,6 +36,7 @@ import tools.jackson.databind.ObjectMapper;
 public class MatchingService {
     static final String RULE_VERSION = "manual-review-rules-v1";
     private final JdbcTemplate jdbc;
+    private final ReceivablesLockTimeout lockTimeout;
     private final TenantAccess tenants;
     private final AuthService auth;
     private final Clock clock;
@@ -44,8 +46,10 @@ public class MatchingService {
     private final TransactionTemplate transaction;
 
     public MatchingService(JdbcTemplate jdbc, TenantAccess tenants, AuthService auth, Clock clock, ObjectMapper mapper,
-            MatchingPolicy policy, UsageService usage, PlatformTransactionManager transactionManager) {
-        this.jdbc = jdbc; this.tenants = tenants; this.auth = auth; this.clock = clock; this.mapper = mapper; this.policy = policy; this.usage = usage;
+            MatchingPolicy policy, UsageService usage, PlatformTransactionManager transactionManager, ReceivablesLockTimeout lockTimeout) {
+        this.jdbc = jdbc;
+        this.lockTimeout = lockTimeout;
+        this.tenants = tenants; this.auth = auth; this.clock = clock; this.mapper = mapper; this.policy = policy; this.usage = usage;
         transaction = new TransactionTemplate(transactionManager);
         // Duplicate INSERT must see a preceding transaction's committed result in the next statement.
         transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
@@ -53,6 +57,7 @@ public class MatchingService {
 
     public RunResponse create(UUID tenant, String requestKey, Map<String, Object> body) {
         return transaction.execute(status -> {
+            lockTimeout.apply();
             tenants.require(tenant);
             key(requestKey);
             Range range = range(body);

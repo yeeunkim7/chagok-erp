@@ -1,6 +1,8 @@
 package com.smallbiz.reconciliation.receivables.allocation;
 
+import com.smallbiz.reconciliation.receivables.ReceivablesStorageErrors;
 import com.smallbiz.reconciliation.receivables.ReceivablesException;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.dao.DataAccessException;
@@ -36,7 +38,8 @@ public class AllocationController {
     @GetMapping("/receivables/summary")
     public AllocationService.Summary summary(@PathVariable UUID tenantId, @RequestParam String asOf) { return service.summary(tenantId, asOf); }
     @ExceptionHandler(AllocationException.class)
-    public ResponseEntity<Map<String, String>> error(AllocationException ex) {
+    public ResponseEntity<Map<String, String>> error(AllocationException ex, HttpServletRequest request) {
+        if (ex.status == 503) ReceivablesStorageErrors.ledgerIntegrityFailure(ex, request);
         return ResponseEntity.status(ex.status).body(Map.of("code", ex.code, "message", ex.getMessage()));
     }
     @ExceptionHandler(ReceivablesException.class)
@@ -44,7 +47,8 @@ public class AllocationController {
         return ResponseEntity.status(ex.status()).body(Map.of("code", ex.code(), "message", ex.getMessage()));
     }
     @ExceptionHandler(DataAccessException.class)
-    public ResponseEntity<Map<String, String>> storageError() {
-        return ResponseEntity.status(503).body(Map.of("code", "ALLOCATION_STORAGE_UNAVAILABLE", "message", "Allocation storage is unavailable."));
+    public ResponseEntity<Map<String, String>> storageError(DataAccessException error, HttpServletRequest request) {
+        return ReceivablesStorageErrors.databaseFailure(error, request,
+                "ALLOCATION_STORAGE_UNAVAILABLE", "Allocation storage is unavailable.");
     }
 }

@@ -1,7 +1,9 @@
 package com.smallbiz.reconciliation.receivables.bankimport;
 
+import com.smallbiz.reconciliation.receivables.ReceivablesStorageErrors;
 import com.smallbiz.reconciliation.receivables.ReceivablesException;
 import com.smallbiz.reconciliation.receivables.ReceivablesService.Page;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -45,7 +47,8 @@ public class BankImportController {
         return ResponseEntity.status(ex.status()).body(Map.of("code",ex.code(),"message",ex.getMessage()));
     }
     @ExceptionHandler(DataAccessException.class)
-    public ResponseEntity<Map<String,String>> storage() {
-        return ResponseEntity.status(503).body(Map.of("code","BANK_IMPORT_STORAGE_UNAVAILABLE","message","Bank import storage is unavailable."));
+    public ResponseEntity<Map<String,String>> storage(DataAccessException error, HttpServletRequest request) {
+        return ReceivablesStorageErrors.databaseFailure(error, request,
+                "BANK_IMPORT_STORAGE_UNAVAILABLE", "Bank import storage is unavailable.");
     }
 }

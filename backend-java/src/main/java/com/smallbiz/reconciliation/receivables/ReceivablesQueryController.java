@@ -1,5 +1,6 @@
 package com.smallbiz.reconciliation.receivables;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.dao.DataAccessException;
@@ -19,11 +20,13 @@ public class ReceivablesQueryController {
         return service.ledger(tenantId,asOf,counterpartyId,status,dueFrom,dueTo,query,page,size);
     }
     @ExceptionHandler(ReceivablesException.class)
-    public ResponseEntity<Map<String,String>> invalid(ReceivablesException e) {
+    public ResponseEntity<Map<String,String>> invalid(ReceivablesException e, HttpServletRequest request) {
+        if (e.status() == 503) ReceivablesStorageErrors.ledgerIntegrityFailure(e, request);
         return ResponseEntity.status(e.status()).body(Map.of("code",e.code(),"message",e.getMessage()));
     }
     @ExceptionHandler(DataAccessException.class)
-    public ResponseEntity<Map<String,String>> unavailable() {
-        return ResponseEntity.status(503).body(Map.of("code","RECEIVABLE_STORAGE_UNAVAILABLE","message","Receivables storage is unavailable."));
+    public ResponseEntity<Map<String,String>> unavailable(DataAccessException error, HttpServletRequest request) {
+        return ReceivablesStorageErrors.databaseFailure(error, request,
+                "RECEIVABLE_STORAGE_UNAVAILABLE", "Receivables storage is unavailable.");
     }
 }

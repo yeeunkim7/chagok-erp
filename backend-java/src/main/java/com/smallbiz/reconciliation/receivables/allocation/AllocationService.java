@@ -1,5 +1,6 @@
 package com.smallbiz.reconciliation.receivables.allocation;
 
+import com.smallbiz.reconciliation.receivables.ReceivablesLockTimeout;
 import static com.smallbiz.reconciliation.receivables.ReceivablesValidation.*;
 import com.smallbiz.reconciliation.account.AuthService;
 import com.smallbiz.reconciliation.account.TenantAccess;
@@ -31,6 +32,7 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class AllocationService {
     private final JdbcTemplate jdbc;
+    private final ReceivablesLockTimeout lockTimeout;
     private final TenantAccess tenants;
     private final AuthService auth;
     private final Clock clock;
@@ -38,8 +40,10 @@ public class AllocationService {
     private final TransactionTemplate write;
     private final TransactionTemplate read;
     public AllocationService(JdbcTemplate jdbc, TenantAccess tenants, AuthService auth, Clock clock,
-            ObjectMapper mapper, PlatformTransactionManager transactionManager) {
-        this.jdbc = jdbc; this.tenants = tenants; this.auth = auth; this.clock = clock; this.mapper = mapper;
+            ObjectMapper mapper, PlatformTransactionManager transactionManager, ReceivablesLockTimeout lockTimeout) {
+        this.jdbc = jdbc;
+        this.lockTimeout = lockTimeout;
+        this.tenants = tenants; this.auth = auth; this.clock = clock; this.mapper = mapper;
         write = new TransactionTemplate(transactionManager);
         write.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
         read = new TransactionTemplate(transactionManager);
@@ -49,6 +53,7 @@ public class AllocationService {
 
     public AllocationResponse confirm(UUID tenant, String requestKey, Map<String, Object> body) {
         return write.execute(transaction -> {
+            lockTimeout.apply();
             tenants.require(tenant);
             key(requestKey);
             var input = AllocationInput.confirmation(body);
@@ -72,6 +77,7 @@ public class AllocationService {
 
     public AllocationResponse cancel(UUID tenant, UUID batch, String requestKey, Map<String, Object> body) {
         return write.execute(transaction -> {
+            lockTimeout.apply();
             tenants.require(tenant);
             key(requestKey);
             var input = AllocationInput.cancellation(batch, body);

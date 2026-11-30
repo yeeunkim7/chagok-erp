@@ -24,3 +24,10 @@
 | 입금 등록 응답 유실 복구 대안 A 구현 | AI 제안·사용자 채택 | [ADR 0002](../adr/0002-receivables-decisions.md) |
 | 세부 배분 테이블·키별 과거 개별 승인 내역 | 확인 필요 | 이번 확인은 각 스키마 세부 결정까지 열거하지 않음. [ADR 0002](../adr/0002-receivables-decisions.md) |
 | 로컬 MCP 조회 서버 예제 추가 | 사용자 지시 | [예제](../../examples/mcp/chagok-local-api), [조회 권한 설계 초안](../adr/0004-mcp-readonly-access.md) |
+| 매출채권 쓰기 트랜잭션 잠금 대기 제한, 전용 503 및 컨트롤러 6곳의 안전한 공통 로그 | AI 제안·사용자 채택 | [잠금과 오류 기록](../adr/0002-receivables-decisions.md#5-잠금-대기-제한과-저장소-오류-기록) |
+| 원장 정합성 손상 503을 ERROR로 기록 | 독립 검토(Claude) 의견·사용자 채택 | Allocation 불변식, 원장 조회 invalid 판정, Matching 저장소 불변식 |
+| 오류 위치에 첫 `com.smallbiz` 스택 프레임 한 줄 기록 | 독립 검토(Claude) 의견·사용자 채택 | [공통 로그](../../backend-java/src/main/java/com/smallbiz/reconciliation/receivables/ReceivablesStorageErrors.java) |
+| 기본 2000ms 설정과 허용 범위 검증, 트랜잭션 내부 바인딩 `set_config` | 독립 검토(Claude) 의견·사용자 채택 | [잠금 설정](../../backend-java/src/main/java/com/smallbiz/reconciliation/receivables/ReceivablesLockTimeout.java) |
+| 가져오기 잠금과 동일 사업장의 수동 입금 경합을 구현 전에 검증 | 독립 검토(Claude) 의견·사용자 채택 | Claude가 문제를 제기했다. Codex가 PostgreSQL 17에서 실제 가져오기와 수동 입금으로 재현했다. |
+| 잠금 시간 초과 응답에 `Retry-After: 1` 추가 | 독립 검토(Claude) 의견·사용자 채택 | [503 응답](../../backend-java/src/main/java/com/smallbiz/reconciliation/receivables/ReceivablesStorageErrors.java) |
+| CSV 가져오기의 사업장 행 잠금만 `FOR NO KEY UPDATE`로 변경 | AI 제안·사용자 채택 | [가져오기 구현](../../backend-java/src/main/java/com/smallbiz/reconciliation/receivables/bankimport/BankImportService.java), [동시성 회귀 테스트](../../backend-java/src/test/java/com/smallbiz/reconciliation/receivables/bankimport/BankImportIntegrationTest.java) |

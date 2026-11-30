@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -340,6 +342,54 @@ class BankImportIntegrationTest {
                 INSERT INTO receivable_payment (id,tenant_id,amount,booked_date,source_kind,bank_source_row_id,created_by,created_at)
                 VALUES (?,?,1,DATE '2026-01-01','MANUAL',?,?,CURRENT_TIMESTAMP)
                 """,UUID.randomUUID(),a.tenant(),UUID.fromString(source),a.account())).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test void importLockAllowsManualPaymentButSerializesAnotherImport() throws Exception {
+        Owner owner=owner();
+        var importPid=new CompletableFuture<Integer>();
+        var permitCommit=new CountDownLatch(1);
+        try (var pool=Executors.newFixedThreadPool(2)) {
+            var first=pool.submit(() -> new TransactionTemplate(manager).executeWithoutResult(tx -> {
+                try {
+                    int pid=jdbc.queryForObject("SELECT pg_backend_pid()",Integer.class);
+                    upload(owner,"first","primary",HEADER+row("t","IN","10"));
+                    importPid.complete(pid);
+                    assertThat(permitCommit.await(20,TimeUnit.SECONDS)).isTrue();
+                } catch (Exception ex) {
+                    importPid.completeExceptionally(ex);
+                    throw new IllegalStateException("Could not finish first import",ex);
+                }
+            }));
+            java.util.concurrent.Future<JsonNode> second;
+            try {
+                int blocker=importPid.get(10,TimeUnit.SECONDS);
+                // The first import still owns the tenant row lock when the manual POST returns 201.
+                pool.submit(() -> postJson(owner,"payments","manual",
+                        Map.of("amount","20","bookedDate","2026-01-01"),201)).get(5,TimeUnit.SECONDS);
+
+                second=pool.submit(() -> upload(owner,"second","primary",HEADER+row("t","IN","10")));
+                boolean waiting=false;
+                long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+                while (!second.isDone() && System.nanoTime()<deadline) {
+                    waiting=Boolean.TRUE.equals(jdbc.queryForObject("""
+                            SELECT EXISTS (
+                                SELECT 1 FROM pg_stat_activity WHERE wait_event_type='Lock'
+                                  AND query LIKE 'SELECT id FROM app_tenant WHERE id=% FOR NO KEY UPDATE'
+                                  AND CAST(? AS integer)=ANY(pg_blocking_pids(pid)))
+                            """,Boolean.class,blocker));
+                    if (waiting) break;
+                    Thread.sleep(20);
+                }
+                assertThat(waiting).as("Second import waits for the first import's row lock").isTrue();
+            } finally {
+                permitCommit.countDown();
+            }
+            first.get(10,TimeUnit.SECONDS);
+            assertThat(second.get(10,TimeUnit.SECONDS).path("importedCount").asInt()).isEqualTo(1);
+        }
+        assertThat(count(owner,"receivable_bank_import")).isEqualTo(1);
+        assertThat(count(owner,"receivable_bank_import_request")).isEqualTo(2);
+        assertThat(count(owner,"receivable_payment")).isEqualTo(2);
     }
 
     private Owner owner() throws Exception {
