@@ -9,7 +9,7 @@ Python 3.10 이상이 필요하다. 공식 MCP Python SDK **2.3.0**을 고정했
 WSL Ubuntu에서 저장소 위치에 맞게 이동한다.
 
 ```bash
-cd ~/projects/smallbiz-accounting-backend/examples/mcp/chagok-local-api
+cd ~/projects/chagok-erp/examples/mcp/chagok-local-api
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
@@ -36,8 +36,8 @@ Claude Desktop의 개발자 설정에서 MCP 설정 파일을 열어 다음 항�
       "command": "wsl.exe",
       "args": [
         "-d", "Ubuntu", "--",
-        "/home/<USER>/projects/smallbiz-accounting-backend/examples/mcp/chagok-local-api/.venv/bin/python",
-        "/home/<USER>/projects/smallbiz-accounting-backend/examples/mcp/chagok-local-api/server.py"
+        "/home/<USER>/projects/chagok-erp/examples/mcp/chagok-local-api/.venv/bin/python",
+        "/home/<USER>/projects/chagok-erp/examples/mcp/chagok-local-api/server.py"
       ]
     }
   }
@@ -52,8 +52,8 @@ WSL에서 실행하는 Codex의 `~/.codex/config.toml`에 추가한다. 경로�
 
 ```toml
 [mcp_servers.chagok_local]
-command = "/home/<USER>/projects/smallbiz-accounting-backend/examples/mcp/chagok-local-api/.venv/bin/python"
-args = ["/home/<USER>/projects/smallbiz-accounting-backend/examples/mcp/chagok-local-api/server.py"]
+command = "/home/<USER>/projects/chagok-erp/examples/mcp/chagok-local-api/.venv/bin/python"
+args = ["/home/<USER>/projects/chagok-erp/examples/mcp/chagok-local-api/server.py"]
 ```
 
 Codex를 다시 시작해 MCP 연결 상태와 도구 목록을 확인한다. 클라이언트 설정에 토큰 환경 변수를 넣지 않는다.
