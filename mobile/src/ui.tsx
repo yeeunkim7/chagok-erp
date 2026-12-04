@@ -4,9 +4,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { money } from './format';
 export const color = { bg: '#F5F7F8', white: '#FFFFFF', text: '#172B2A', muted: '#536B67', border: '#DDE5E3', primary: '#086F63', pale: '#E6F2EE', attention: '#9A4210', error: '#B42318' };
 export function Icon({ name, size = 21, tint = color.primary }: { name: React.ComponentProps<typeof Ionicons>['name']; size?: number; tint?: string }) { return <Ionicons name={name} size={size} color={tint} accessible={false} />; }
-export function Button({ title, onPress, secondary = false, quiet = false, disabled = false, busy = false, icon }: { title: string; onPress(): void; secondary?: boolean; quiet?: boolean; disabled?: boolean; busy?: boolean; icon?: React.ComponentProps<typeof Ionicons>['name'] }) {
+export function Button({ title, label, onPress, secondary = false, quiet = false, disabled = false, busy = false, icon }: { title: string; label?: string; onPress(): void; secondary?: boolean; quiet?: boolean; disabled?: boolean; busy?: boolean; icon?: React.ComponentProps<typeof Ionicons>['name'] }) {
   const [focused, setFocused] = useState(false);
-  return <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={onPress} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={({ pressed }) => [s.button, secondary && s.secondary, quiet && s.quiet, (disabled || busy) && { opacity: .5 }, pressed && { opacity: .75 }, focused && s.focus]}>
+  return <Pressable accessibilityRole="button" accessibilityLabel={label ?? title} accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={onPress} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={({ pressed }) => [s.button, secondary && s.secondary, quiet && s.quiet, (disabled || busy) && { opacity: .5 }, pressed && { opacity: .75 }, focused && s.focus]}>
     {busy ? <ActivityIndicator color={secondary || quiet ? color.primary : color.white} /> : icon ? <Icon name={icon} tint={secondary || quiet ? color.primary : color.white} size={19} /> : null}<Text style={[s.buttonText, (secondary || quiet) && { color: color.primary }]}>{title}</Text>
   </Pressable>;
 }

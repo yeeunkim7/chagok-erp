@@ -4,6 +4,8 @@
 
 Java 21 · Spring Boot · PostgreSQL
 
+<img src="docs/screenshots/demo-matching.gif" width="300" alt="후보 찾기, 둘째 줄을 20만원으로 고쳐 확정, 미수 잔액 30만원으로 감소" />
+
 <!-- 시연 영상 링크 자리 -->
 
 <p>

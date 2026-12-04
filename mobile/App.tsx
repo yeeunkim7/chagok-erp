@@ -64,7 +64,7 @@ function Main() {
   const headerName = sample ? '샘플 · 읽기 전용' : currentTenant?.name || '작은 사업의 미수금 장부';
   return <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.root}>
     <View style={[s.header, { paddingTop: insets.top }]}><View style={s.headerInner}><View style={s.brand}><View style={s.logo}><Icon name="leaf-outline" tint={color.white} size={23} /></View><View style={{ flexShrink: 1 }}><Text style={s.brandText}>차곡</Text><Text numberOfLines={2} style={s.context}>{headerName}</Text></View></View>{sample ? <Button title="체험 끝내기" quiet onPress={logout} /> : null}</View></View>
-    {booting ? <Loading /> : (authenticated || sample) && currentTenant ? <WorkspaceView key={`${sample ? 'sample' : me?.accountId}:${currentTenant.id}`} w={{ api, prefix: `/tenants/${currentTenant.id}`, sample }} me={me} tenant={currentTenant} logout={logout} loggingOut={loggingOut} changeTenant={() => setTenant(null)} /> : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.scroll, { paddingBottom: 40 + insets.bottom }]}>{authenticated ? !me ? meError ? <QueryError text={meError} retry={loadMe} /> : <Loading /> : <><Heading title="사업장을 선택해 주세요" subtitle="현재 계정에 연결된 사업장이에요." />{me.tenants.length ? me.tenants.map(t => <Button key={t.id} title={t.name} secondary onPress={() => setTenant(t)} />) : <Notice>접근할 수 있는 사업장이 없어요. 계정의 소속을 확인해 주세요.</Notice>}</> : <AuthScreen api={api} accepted={accepted} initialMessage={message} sample={() => { setSample(true); setMessage(''); }} />}{authenticated ? <Button title="로그아웃" secondary onPress={logout} busy={loggingOut} /> : null}</ScrollView>}
+    {booting ? <Loading /> : (authenticated || sample) && currentTenant ? <WorkspaceView key={`${sample ? 'sample' : me?.accountId}:${currentTenant.id}`} w={{ api, prefix: `/tenants/${currentTenant.id}`, sample }} me={me} tenant={currentTenant} logout={logout} loggingOut={loggingOut} changeTenant={() => setTenant(null)} /> : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.scroll, { paddingBottom: 40 + insets.bottom }]}>{authenticated ? !me ? meError ? <QueryError text={meError} retry={loadMe} /> : <Loading /> : <><Heading title="사업장을 선택해 주세요" />{me.tenants.length ? me.tenants.map(t => <Button key={t.id} title={t.name} secondary onPress={() => setTenant(t)} />) : <Notice>접근할 수 있는 사업장이 없어요. 계정의 소속을 확인해 주세요.</Notice>}</> : <AuthScreen api={api} accepted={accepted} initialMessage={message} sample={() => { setSample(true); setMessage(''); }} />}{authenticated ? <Button title="로그아웃" secondary onPress={logout} busy={loggingOut} /> : null}</ScrollView>}
   </KeyboardAvoidingView>;
 }
 type Tab = 'home' | 'ledger' | 'matching' | 'account';
@@ -117,7 +117,7 @@ function WorkspaceView({ w, me, tenant, logout, loggingOut, changeTenant }: { w:
   const open = (id: string) => { setForm(null); setDetail(id); setNotice(''); };
   const registered = (r: Resource, result: { id: string }) => {
     setDrafts(previous => ({ ...previous, [r]: blankDraft(), ...(r === 'counterparties' ? { invoices: { ...previous.invoices, counterpartyId: result.id } } : {}) }));
-    setNotice(`${r === 'invoices' ? '청구를' : r === 'payments' ? '입금을' : '거래처를'} 등록했어요.${r === 'counterparties' ? ' 청구 추가에서 바로 선택할 수 있어요.' : ''}`);
+    setNotice(`${r === 'invoices' ? '청구를' : r === 'payments' ? '입금을' : '거래처를'} 등록했어요.`);
     setForm(null); setDetail(null); setTab('ledger'); setRefresh(v => v + 1);
   };
   return <><ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={s.scroll}>
@@ -126,15 +126,15 @@ function WorkspaceView({ w, me, tenant, logout, loggingOut, changeTenant }: { w:
     {paymentLoadError ? <QueryError text={paymentLoadError} retry={() => setPaymentLoadAttempt(v => v + 1)} /> : null}
     {pendingPayment ? <View style={[s.surface, { gap: 14 }]}>
       <Text style={s.sectionTitle}>확인이 필요한 입금 등록</Text>
-      <Text style={s.body}>이전에 보낸 요청의 결과를 확인하지 못했어요. 새 입금을 추가하기 전에 같은 요청으로 결과를 확인해 주세요.</Text>
       <Text style={s.sectionTitle}>{money(pendingPayment.payload.amount)}</Text>
       <Text style={s.body}>입금일 {dateLabel(pendingPayment.payload.bookedDate)}</Text>
       {pendingPayment.payload.payerName ? <Text style={s.body}>입금자 {pendingPayment.payload.payerName}</Text> : null}
       {pendingPayment.payload.note ? <Text style={s.body}>메모 {pendingPayment.payload.note}</Text> : null}
-      <Button title="등록 결과 다시 확인" onPress={recoverPayment} busy={mutationBusy} disabled={!paymentReady} />
-      <Text style={s.muted}>자동으로 전송하지 않아요. 이미 등록됐다면 기존 결과를 가져옵니다.</Text>
+      <Text style={s.body}>새 입금을 넣기 전에 지난 요청 결과부터 확인해 주세요.</Text>
+      <Button title="결과 확인" label="등록 결과 다시 확인" onPress={recoverPayment} busy={mutationBusy} disabled={!paymentReady} />
+      <Text style={s.muted}>이미 등록됐다면 중복 없이 기존 결과를 가져와요.</Text>
     </View> : null}
-    {w.sample ? <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Icon name="eye-outline" size={17} /><Text style={[s.muted, { color: color.primary }]}>샘플 체험 · 읽기 전용 · 기준일 2026.11.01</Text></View> : null}
+    {w.sample ? <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Icon name="eye-outline" size={17} /><Text style={[s.muted, { color: color.primary }]}>샘플 · 읽기 전용</Text></View> : null}
     {form === 'payments' && pendingPayment ? <Notice>위의 입금 등록 결과를 먼저 확인해 주세요.</Notice> : form ? <Registration key={form} w={w} resource={form} draft={drafts[form]} update={value => setDrafts(d => ({ ...d, [form]: value }))} command={commands.current[form]} registered={registered} changeResource={add} busyChange={setMutationBusy} paymentRecovery={paymentRecovery} paymentReady={paymentReady} paymentChanged={refreshPendingPayment} /> : detail ? <DetailScreen w={w} id={detail} refresh={refresh} /> : tab === 'home' ? <HomeScreen w={w} refresh={refresh} add={add} open={open} all={() => setTab('ledger')} /> : tab === 'ledger' ? <LedgerScreen w={w} refresh={refresh} add={add} open={open} /> : tab === 'matching' ? null : <AccountScreen refresh={refresh} w={w} me={me} tenant={tenant} changeTenant={changeTenant} logout={logout} loggingOut={loggingOut} />}
     {matchingVisited ? <View style={{ display: tab === 'matching' && !form && !detail ? 'flex' : 'none', gap: 28 }}><MatchingScreen w={w} refresh={refresh} busyChange={setMutationBusy} changed={() => setRefresh(v => v + 1)} /></View> : null}
     </ScrollView><View style={[s.nav, { paddingBottom: Math.max(insets.bottom, 8) }]}><View style={s.navInner}>{(['home', 'ledger', 'matching', 'account'] as Tab[]).map(t => <NavButton key={t} title={{ home: '홈', ledger: '장부', matching: '입금 연결', account: '계정' }[t]} icon={{ home: 'home-outline', ledger: 'albums-outline', matching: 'git-compare-outline', account: 'person-outline' }[t] as React.ComponentProps<typeof Icon>['name']} selected={tab === t && !form && !detail} disabled={mutationBusy} onPress={() => { if (t === 'matching') setMatchingVisited(true); setTab(t); setForm(null); setDetail(null); }} />)}</View></View></>;

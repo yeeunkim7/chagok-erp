@@ -32,11 +32,11 @@ async def main():
   await context.route('**/api/**',block_sample)
   await page.goto(WEB,wait_until='networkidle');await expect(page.get_by_role('button',name='샘플 체험',exact=True)).to_be_visible()
   await page.screenshot(path=str(OUT/'mobile-core-login.png'))
-  await page.get_by_role('button',name='샘플 체험',exact=True).click();await expect(page.get_by_text('현재 미수 잔액',exact=True)).to_be_visible();await nooverflow(page)
+  await page.get_by_role('button',name='샘플 체험',exact=True).click();await expect(page.get_by_text('미수 잔액',exact=True)).to_be_visible();await nooverflow(page)
   await page.screenshot(path=str(OUT/'mobile-core-sample-home.png'))
   await page.set_viewport_size({'width':1280,'height':900});await nooverflow(page);await page.screenshot(path=str(OUT/'mobile-core-desktop.png'))
   await page.set_viewport_size({'width':320,'height':740});await nooverflow(page)
-  await page.get_by_role('tab',name='장부',exact=True).click();await page.get_by_role('button',name='느린날 스튜디오',exact=False).click();await expect(page.get_by_text('현재 남은 금액',exact=True)).to_be_visible()
+  await page.get_by_role('tab',name='장부',exact=True).click();await page.get_by_role('button',name='느린날 스튜디오',exact=False).click();await expect(page.get_by_text('미수 금액',exact=True)).to_be_visible()
   await page.get_by_role('tab',name='계정',exact=True).click();await expect(page.get_by_text('이번 달 이용 현황',exact=True)).to_be_visible()
   assert not sample_requests;checks.append('sampleHomeLedgerDetailAccountZeroApiAndResponsive')
   await page.get_by_role('button',name='체험 끝내기',exact=True).click();await expect(page.get_by_role('button',name='로그인',exact=True)).to_be_visible();await context.close()
@@ -48,11 +48,11 @@ async def main():
    if '/ai-review/' in u.path:raise AssertionError('AI path requested')
    await route.continue_()
   await context.route('**/api/**',guard)
-  await page.goto(WEB,wait_until='networkidle');await page.get_by_role('button',name='처음이신가요? · 회원가입',exact=True).click()
+  await page.goto(WEB,wait_until='networkidle');await page.get_by_role('button',name='회원가입 화면으로',exact=True).click()
   login='mobile-ui-'+uuid.uuid4().hex;password='Synthetic-'+uuid.uuid4().hex
   await page.get_by_label('아이디',exact=True).fill(login);await page.get_by_label('비밀번호',exact=True).fill(password);await page.get_by_label('사업장 이름',exact=True).fill('가상공방 · 화면 검증')
   async with page.expect_response(lambda r:r.url.endswith('/api/v1/auth/signup') and r.request.method=='POST') as response:
-   await page.get_by_role('button',name='가입하고 시작하기',exact=True).click()
+   await page.get_by_role('button',name='가입',exact=True).click()
   session=await (await response.value).json();owner=session['accountId'];token=session['accessToken'];tenant=api('/auth/me')['tenants'][0]['id'];prefix='/tenants/'+tenant
   await expect(page.get_by_text('등록된 청구 없음',exact=True)).to_be_visible();await page.screenshot(path=str(OUT/'mobile-core-empty.png'));checks.append('actualSignupAndEmptyHome')
   await page.get_by_role('button',name='거래처 등록',exact=True).click();await page.get_by_label('거래처 이름',exact=True).fill('합성 거래처');await page.get_by_label('거래처 코드',exact=True).fill('SYNTHETIC');await page.get_by_role('button',name='거래처 등록하기',exact=True).click();await expect(page.get_by_text('거래처를 등록했어요.',exact=False)).to_be_visible()
@@ -60,7 +60,7 @@ async def main():
   await page.get_by_role('radio',name='합성 거래처',exact=False).click();await page.get_by_label('청구 이름·번호',exact=True).fill('11월 합성 청구');await page.get_by_label('금액 (원)',exact=True).fill('100000');await page.get_by_label('청구일',exact=True).fill('2026-11-01');await page.get_by_label('입금 기한',exact=True).fill('2026-11-30')
   await page.screenshot(path=str(OUT/'mobile-core-registration.png'))
   await page.get_by_role('button',name='청구 등록하기',exact=True).click();await expect(page.get_by_text('청구를 등록했어요.',exact=False)).to_be_visible()
-  await page.get_by_role('button',name='합성 거래처, 11월 합성 청구',exact=False).click();await expect(page.get_by_text('현재 남은 금액',exact=True)).to_be_visible();await expect(page.get_by_text('100,000원',exact=True).first).to_be_visible();await page.screenshot(path=str(OUT/'mobile-core-invoice-detail.png'));checks.append('actualCounterpartyInvoiceAndAuthoritativeBalance')
+  await page.get_by_role('button',name='합성 거래처, 11월 합성 청구',exact=False).click();await expect(page.get_by_text('미수 금액',exact=True)).to_be_visible();await expect(page.get_by_text('100,000원',exact=True).first).to_be_visible();await page.screenshot(path=str(OUT/'mobile-core-invoice-detail.png'));checks.append('actualCounterpartyInvoiceAndAuthoritativeBalance')
   await page.get_by_role('tab',name='홈',exact=True).click();await page.get_by_role('button',name='입금 추가',exact=True).click()
   await page.get_by_label('금액 (원)',exact=True).fill('40000');await page.get_by_label('입금일',exact=True).fill('2026-11-01');await page.get_by_label('입금자 이름 (선택)',exact=True).fill('합성 입금자')
   payment_keys=[]; attempts=0

@@ -29,7 +29,7 @@ export type Candidate = { invoiceId: string; suggestedAmount: string; reasons: s
 export type Run = RunSummary & { invoices: RunInvoice[]; payments: { payment: RunPayment; status: string; totalCandidateCount: number; candidatesTruncated: boolean; candidates: Candidate[] }[] };
 export type Allocation = { id: string; status: string; version: number; lines: AllocationLine[]; reason: string | null; createdAt: string; cancellation: { reason: string; createdAt: string } | null; audit: { eventType: string; reason: string | null; createdAt: string; version: number }[] };
 export const evidenceText: Record<string, string> = {
-  EXACT_REMAINING_AMOUNT: '저장 당시 양쪽 잔액이 정확히 일치', NORMALIZED_NAME_EXACT: '정규화한 입금자명·거래처명 일치', BOOKED_ON_OR_AFTER_ISSUE_DATE: '청구일 이후 또는 당일 입금',
-  REMAINING_AMOUNT_MISMATCH: '잔액 차이 · 부분 연결 검토 필요', PAYER_NAME_MISSING: '입금자 이름 미기재', COUNTERPARTY_NAME_MISSING: '거래처 이름 미기재', NAME_MISMATCH: '입금자명·거래처명 다름', PAYMENT_BEFORE_ISSUE_DATE: '청구일 전 입금', PAYMENT_AFTER_DUE_DATE: '입금 기한 이후 입금',
+  EXACT_REMAINING_AMOUNT: '금액 일치', NORMALIZED_NAME_EXACT: '이름 일치', BOOKED_ON_OR_AFTER_ISSUE_DATE: '청구일 당일·이후 입금',
+  REMAINING_AMOUNT_MISMATCH: '금액 다름', PAYER_NAME_MISSING: '입금자 이름 없음', COUNTERPARTY_NAME_MISSING: '거래처 이름 없음', NAME_MISMATCH: '이름 다름', PAYMENT_BEFORE_ISSUE_DATE: '청구일 전 입금', PAYMENT_AFTER_DUE_DATE: '기한 후 입금',
 };
-export const presenceText: Record<string, string> = { NO_ELIGIBLE_SOURCES: '이번 범위·잔액 조건에 해당하는 입금과 청구가 없어요.', PAYMENTS_ONLY: '조건에 해당하는 입금만 있어요. 검토할 미수 청구가 없어요.', INVOICES_ONLY: '조건에 해당하는 미수 청구만 있어요. 선택 기간의 미연결 입금이 없어요.', BOTH: '조건에 해당하는 입금과 청구가 모두 있어요.' };
+export const presenceText: Record<string, string> = { NO_ELIGIBLE_SOURCES: '조건에 맞는 입금·청구가 없어요.', PAYMENTS_ONLY: '입금만 있고 미수 청구는 없어요.', INVOICES_ONLY: '미수 청구만 있고 이 기간에 연결할 입금은 없어요.', BOTH: '입금과 청구가 모두 있어요.' };
